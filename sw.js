@@ -1,0 +1,35 @@
+/* Офлайн-режим: оболочка и фото в кэше, шрифты кэшируются при первом открытии. */
+var VERSION = "trip-v3";
+var CORE = ["./", "index.html", "style.css", "app.js", "lock.js", "payload.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+var PHOTOS = [/*PHOTOS*/];
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(CORE).then(function () {
+      return Promise.all(PHOTOS.map(function (u) { return c.add(u).catch(function () {}); }));
+    });
+  }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  var req = e.request; if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  var fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  if (url.origin !== location.origin && !fonts) return;
+  if (req.mode === "navigate") {
+    e.respondWith(fetch(req).then(function (r) {
+      var copy = r.clone(); caches.open(VERSION).then(function (c) { c.put("index.html", copy); }); return r;
+    }).catch(function () { return caches.match("index.html"); }));
+    return;
+  }
+  e.respondWith(caches.match(req).then(function (hit) {
+    var net = fetch(req).then(function (r) {
+      if (r && (r.ok || r.type === "opaque")) { var copy = r.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+      return r;
+    }).catch(function () { return hit; });
+    return hit || net;
+  }));
+});
