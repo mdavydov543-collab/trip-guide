@@ -269,8 +269,10 @@
     var now = Date.now(), start = new Date(TRIP.start).getTime(), end = new Date(TRIP.end).getTime();
     var cnt;
     if (now < start) {
-      var days = Math.ceil((start - now) / 86400000);
-      cnt = h("div", { class: "count" }, h("b", null, String(days)), h("span", null, plural(days, "день", "дня", "дней") + " до прилёта в Севилью"));
+      var days = Math.round((Date.parse(TRIP.start.slice(0, 10) + "T12:00:00Z") - Date.parse(madridParts(new Date()).date + "T12:00:00Z")) / 86400000);
+      cnt = days === 0 ? h("div", { class: "count" }, h("span", null, "Сегодня прилёт в Севилью, " + TRIP.start.slice(11, 16))) :
+        days === 1 ? h("div", { class: "count" }, h("b", null, "Завтра"), h("span", null, "прилёт в Севилью, " + TRIP.start.slice(11, 16))) :
+        h("div", { class: "count" }, h("b", null, String(days)), h("span", null, plural(days, "день", "дня", "дней") + " до прилёта в Севилью"));
     } else if (now <= end) {
       var dn = Math.floor((now - start) / 86400000) + 1;
       cnt = h("div", { class: "count" }, h("b", null, String(dn)), h("span", null, "день поездки из 9"));
