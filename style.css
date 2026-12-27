@@ -353,7 +353,7 @@ dialog.show img { max-height: 70dvh; object-fit: contain; margin: auto; }
 .lock h1 { margin-bottom: var(--s3); }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px); transform: translateX(-50%); background: var(--ink); color: var(--cal); padding: var(--s3) var(--s4); border-radius: var(--r-ctl); font-size: var(--t-sm); z-index: 50; }
 .offline { background: var(--warn-soft); color: var(--warn); font-size: var(--t-sm); padding: var(--s2) var(--s4); text-align: center; font-weight: 600; }
-.need { color: var(--bad); font-weight: 600; }
+.need { color: var(--ink-2); font-weight: 500; }
 .credit { font-size: var(--t-xs); color: var(--ink-2); }
 .foot { margin-top: var(--s7); font-size: var(--t-xs); color: var(--ink-2); }
 
