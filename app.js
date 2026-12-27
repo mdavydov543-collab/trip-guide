@@ -184,7 +184,7 @@
       });
     });
   }
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { if (/^#\/tours/.test(location.hash)) render(); };
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { if (/^#\/tours/.test(CUR)) render(); };
 
   /* ---------- окно «показать» ---------- */
   function showBig(big, sub, img) {
@@ -217,7 +217,7 @@
       h("div", { class: "brand" }, TRIP.title, h("small", null, TRIP.dates)),
       RAIL.map(function (n) { return h("a", { href: n[0], "data-sec": n[0] }, icon(n[1]), n[2]); }));
     var top = h("header", { class: "top" },
-      h("button", { class: "iconbtn", id: "backBtn", type: "button", "aria-label": "Назад", onclick: function () { history.length > 1 ? history.back() : (location.hash = "#/"); } }, icon("back")),
+      h("button", { class: "iconbtn", id: "backBtn", type: "button", "aria-label": "Назад", onclick: goBack }, icon("back")),
       h("div", { class: "ttl", id: "ttl" }, TRIP.title),
       h("a", { class: "iconbtn", href: "#/search", "aria-label": "Поиск" }, icon("search")),
       h("button", { class: "iconbtn", id: "themeBtn", type: "button", onclick: function () {
@@ -598,7 +598,7 @@
       var g = sv("g", { class: "map-pin d" + p.day, tabindex: "0", role: "link", "aria-label": n + ". " + p.name });
       g.appendChild(sv("circle", { cx: q[0].toFixed(1), cy: q[1].toFixed(1), r: 17 }));
       var tx = sv("text", { x: q[0].toFixed(1), y: q[1].toFixed(1) }); tx.textContent = String(n); g.appendChild(tx);
-      function go() { location.hash = "#/place/" + p.id; }
+      function go() { nav("#/place/" + p.id); }
       g.addEventListener("click", go); g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
       if (inside) svg.appendChild(g);
       legendList.push(h("li", null, h("span", { class: "n", style: "background:var(" + (p.day === "28" ? "--terra" : p.day === "29" ? "--azulejo" : "--ink-2") + ")" }, String(n)),
@@ -677,7 +677,7 @@
   function db() {
     return new Promise(function (res, rej) {
       if (DB) return res(DB);
-      var r = indexedDB.open("trip-vault", 1);
+      var r; try { r = indexedDB.open("trip-vault", 1); } catch (e) { return rej(e); }
       r.onupgradeneeded = function () { r.result.createObjectStore("items", { keyPath: "id" }); };
       r.onsuccess = function () { DB = r.result; res(DB); }; r.onerror = function () { rej(r.error); };
     });
@@ -865,10 +865,23 @@
   }
 
   /* ---------- роутер ---------- */
+  var CUR = (function () { try { return /^#\//.test(location.hash) ? location.hash : "#/"; } catch (e) { return "#/"; } })(), STACK = [], URLSYNC = true;
+  function nav(h2) {
+    if (!h2 || h2 === "#") return;
+    if (h2.indexOf("#/") !== 0) { var el = document.getElementById(h2.slice(1)); if (el) el.scrollIntoView(); return; }
+    if (h2 === CUR) { render(); return; }
+    STACK.push(CUR); CUR = h2;
+    if (URLSYNC) { try { history.pushState(null, "", h2); } catch (e) { URLSYNC = false; } }
+    render();
+  }
+  function goBack() {
+    if (URLSYNC && STACK.length) { try { history.back(); return; } catch (e) { URLSYNC = false; } }
+    CUR = STACK.length ? STACK.pop() : "#/"; render();
+  }
   var TITLES = { "": "Сегодня", day: "План", malaga: "Малага", places: "Места", place: "Место", tours: "Экскурсии", map: "Карта", tickets: "Билеты", vault: "Мои брони", budget: "Бюджет", info: "Практика", sos: "Безопасность", check: "Проверить", more: "Ещё", search: "Поиск", print: "Печать" };
   var lastHash = null;
   function render() {
-    var hash = location.hash || "#/";
+    var hash = CUR;
     var parts = hash.replace(/^#\/?/, "").split("/");
     var r = parts[0] || "", arg = parts[1] ? decodeURIComponent(parts[1]) : null;
     var view;
@@ -901,10 +914,19 @@
   }
 
   buildShell(); applyTheme();
-  window.addEventListener("hashchange", render);
+  /* Свой роутер: работает и по ссылке, и внутри дневника (iframe/srcdoc), где адрес страницы менять нельзя */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault(); nav(a.getAttribute("href"));
+  });
+  function fromUrl() { var x = ""; try { x = location.hash; } catch (e) {} if (x && x.indexOf("#/") === 0 && x !== CUR) { CUR = x; render(); } }
+  window.addEventListener("hashchange", fromUrl);
+  window.addEventListener("popstate", function () { if (STACK.length) STACK.pop(); fromUrl(); });
   render();
 
-  if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  }
+  try {
+    if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  } catch (e) { /* встроенный просмотр без доступа к service worker: сайт работает и так */ }
 })();
