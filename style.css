@@ -45,7 +45,7 @@ p { margin: 0 0 var(--s3); max-width: 68ch; }
 .num, .time { font-variant-numeric: tabular-nums; }
 .mute { color: var(--ink-2); }
 .small { font-size: var(--t-sm); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Верхняя панель */
@@ -456,3 +456,7 @@ h1 { font-size: clamp(30px, 7.5vw, 40px); }
 .stop .rule svg { width: 18px; height: 18px; margin-top: 1px; }
 .stop .unv { margin: 0 0 var(--s2); font-size: var(--t-sm); color: var(--ink-2); border-left: 3px solid var(--albero); padding-left: 8px; }
 .stop .unv b { color: var(--ink); }
+
+/* iPhone: ничего не должно вылезать за ширину экрана */
+html, body { overflow-x: clip; max-width: 100%; }
+.wxstrip, .wxday, .daytabs, .filters, .gallery, .tbl, .btns, .mark, .stop .body, .card, .hero, .next, .quick { position: relative; }
