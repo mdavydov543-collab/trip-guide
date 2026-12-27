@@ -1,7 +1,7 @@
 /* Офлайн-режим: оболочка и фото в кэше, шрифты кэшируются при первом открытии. */
-var VERSION = "trip-v4";
+var VERSION = "trip-v5";
 var CORE = ["./", "index.html", "style.css", "app.js", "lock.js", "payload.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
-var PHOTOS = [/*PHOTOS*/];
+var PHOTOS = ["photos/alcazar.jpg","photos/catedral.jpg","photos/catedral2.jpg","photos/espana.jpg","photos/hero.jpg","photos/maestranza.jpg","photos/pilatos.jpg","photos/pilatos2.jpg","photos/salvador.jpg","photos/san-luis.jpg","photos/san-telmo.jpg","photos/setas.jpg","photos/torre-oro.jpg","photos/triana.jpg","photos/triunfo.jpg"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
     return c.addAll(CORE).then(function () {

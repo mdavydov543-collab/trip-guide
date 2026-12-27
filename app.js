@@ -59,6 +59,7 @@
     star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
     cal: "M4 5h16v16H4zM16 3v4M8 3v4M4 10h16",
     users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+    camera: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
     walk: "M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM9 22l2-7 3 3v6M7 12l2-4 4-1 3 4 3 1M11 15l-1-5",
     bulb: "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z",
     swap: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
@@ -303,7 +304,7 @@
           h("span", null, h("b", null, d.wd + " " + d.id + ".12 "), d.title), icon("chev", "chev")));
       }), h("li", null, h("a", { href: "#/malaga" }, icon("sunset"), h("span", null, h("b", null, "31.12–05.01 "), "Малага"), icon("chev", "chev")))));
 
-    var hero = h("section", { class: "hero" }, tilePattern(), h("h1", null, TRIP.title), h("div", { class: "dates" }, TRIP.dates), cnt);
+    var hero = h("section", { class: "hero photo" }, h("h1", null, TRIP.title), h("div", { class: "dates" }, TRIP.dates), cnt);
     return [hero, next, quick, h("div", { class: "sec" }, prog), wx, days];
   }
 
@@ -405,16 +406,24 @@
       function setMark(val) {
         S.marks[k] = S.marks[k] === val ? undefined : val; if (!S.marks[k]) delete S.marks[k]; save(); render();
       }
+      var ph = (PH[s.img || s.place] || [])[0];
+      var mapQ = pl ? pl.es : s.q;
+      var kind = s.kind === "foto" ? h("span", { class: "pill foto" }, icon("camera"), "Фототочка") : s.kind === "food" ? h("span", { class: "pill mute" }, "Еда") : null;
+      if (s.sec) li.setAttribute("data-sec", s.sec);
       add(li, [
         h("div", { class: "time" }, s.t, s.end ? h("small", null, "до " + s.end) : null),
         h("div", { class: "rail-line" }, h("span", { class: "dot" }, v === "done" ? icon("ok") : null)),
         h("div", { class: "body" },
+          s.sec ? h("div", { class: "secname" }, s.sec) : null,
+          ph ? h("img", { class: "sph", src: ph.src, alt: ph.alt || s.name, loading: "lazy", width: ph.w, height: ph.h, style: ph.pos ? "object-position:" + ph.pos : null }) : null,
+          kind || s.price ? h("div", { class: "meta" }, kind, s.price ? h("span", { class: "price num" }, s.price) : null) : null,
           h("div", { class: "name" }, pl ? h("a", { href: "#/place/" + pl.id }, s.name) : s.name),
           s.note ? h("p", { class: "note" }, s.note) : null,
+          mapQ || s.links ? h("div", { class: "slinks" }, mapQ ? ext(gmaps(mapQ), [icon("map"), "На карте"]) : null, (s.links || []).map(function (l) { return ext(l[1], l[0]); })) : null,
           h("div", { class: "mark" },
             h("button", { type: "button", class: "btn", "data-v": "done", "aria-pressed": v === "done" ? "true" : "false", onclick: function () { setMark("done"); } }, icon("ok"), "Был"),
             h("button", { type: "button", class: "btn", "data-v": "skip", "aria-pressed": v === "skip" ? "true" : "false", onclick: function () { setMark("skip"); } }, icon("x"), "Пропустил"),
-            pl ? ext(gmaps(pl.es), [icon("map"), h("span", { class: "sr" }, "Открыть в Google Maps")], "btn icon-only") : null),
+            null),
           s.next ? h("div", { class: "leg" }, icon("walk"), s.next) : null)
       ]);
       return li;
@@ -440,7 +449,8 @@
       h("div", { class: "dayhead" }, h("h1", null, d.wd + " " + d.id + ".12"), st ? h("span", { class: "pill " + st[1] }, st[0]) : null),
       h("h2", { style: "font-size:var(--t-lg);margin-bottom:8px" }, d.title),
       h("p", { class: "mute" }, d.intro),
-      h("div", { class: "btns" }, ext(d.map, [icon("map"), "Маршрут дня в Google Maps"], "btn primary")),
+      d.statusNote ? h("p", { class: "small", style: "margin:0 0 8px;font-weight:600" }, d.statusNote) : null,
+      h("div", { class: "btns" }, d.maps.map(function (m, i) { return ext(m[1], [icon(i ? "walk" : "map"), d.maps.length > 1 ? m[0] : "Маршрут дня в Google Maps"], i || d.maps.length > 1 ? "btn" : "btn primary"); })),
       route, opts, budget, pb
     ];
   }
@@ -489,7 +499,7 @@
     var phs = PH[p.id] || [];
     var gal = phs.length ? h("div", { class: "gallery", role: "region", "aria-label": "Фото" }, phs.map(function (f) {
       return h("figure", null, h("img", { src: f.src, alt: f.alt || p.name, loading: "lazy", width: f.w, height: f.h }),
-        h("figcaption", null, "Фото: " + f.author + ", ", f.licurl ? ext(f.licurl, f.lic) : f.lic, ", ", ext(f.page, "Wikimedia Commons")));
+        f.author ? h("figcaption", null, "Фото: " + f.author + ", ", f.licurl ? ext(f.licurl, f.lic) : f.lic, ", ", ext(f.page, "Wikimedia Commons")) : null);
     })) : null;
     function fact(ic, k, v) { return h("div", { class: "fact" }, icon(ic), h("div", null, h("div", { class: "k" }, k), h("div", null, v))); }
     var tour = p.tour ? TOURS.filter(function (t) { return t.id === p.tour; })[0] : null;
@@ -601,14 +611,14 @@
       gbox,
       h("p", { class: "small mute", style: "margin-top:8px" }, "Живая карта Google, нужен интернет. Пеший маршрут дня откроется кнопкой ниже в приложении Google Maps."),
       h("section", { class: "sec" }, h("h2", null, "Пешие маршруты по дням"),
-        h("div", { class: "stack" }, DAYS.map(function (d) { return ext(d.map, [icon("walk"), d.id + ".12: " + d.title], "btn block"); }))),
+        h("div", { class: "stack" }, DAYS.map(function (d) { return d.maps.map(function (m) { return ext(m[1], [icon("walk"), d.id + ".12: " + (d.maps.length > 1 ? m[0] : d.title)], "btn block"); }); }))),
       h("section", { class: "sec" }, h("h2", null, "Схема без интернета"),
       h("p", { class: "mute" }, "Работает офлайн, расстояния примерные. Нажми на номер, чтобы открыть карточку места."),
       h("div", { class: "mapwrap" }, svg,
         h("div", { class: "legend" },
           h("span", null, h("i", { style: "background:var(--terra)" }), "28.12"),
           h("span", null, h("i", { style: "background:var(--azulejo)" }), "29.12"),
-          h("span", null, h("i", { style: "background:var(--ink-2)" }), "30.12, по желанию")))),
+          h("span", null, h("i", { style: "background:var(--ink-2)" }), "30.12")))),
       h("section", { class: "sec" }, h("h2", null, "Все точки"), h("ul", { class: "maplist" }, legendList))];
   }
 
@@ -636,7 +646,7 @@
       h("section", { class: "sec" }, h("h2", null, "Поезд Севилья → Малага, 30.12"),
         h("p", { class: "small mute" }, "Санта-Хуста → Мария Самбрано. " + TRAINS.src + " Покупка только на ", ext("https://www.renfe.com", "renfe.com"), "."),
         trains),
-      h("section", { class: "sec" }, h("h2", null, "Входные билеты"), h("div", { class: "card" }, tickets)),
+      h("section", { class: "sec" }, h("h2", null, "Входные билеты"), h("p", { class: "mute" }, TICKETS_NOTE), h("div", { class: "card" }, tickets)),
       h("section", { class: "sec" }, h("h2", null, "Комбо-билеты"),
         h("p", null, h("b", null, COMBO.verdict)),
         h("div", { class: "card" }, h("ul", { class: "planb" }, COMBO.rows.map(function (r) {
