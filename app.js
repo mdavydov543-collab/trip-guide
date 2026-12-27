@@ -140,10 +140,25 @@
 
   /* ---------- озвучка ---------- */
   var speech = { on: null };
+  /* Голос: сначала выбранный вручную, иначе лучший доступный (улучшенные и нейросетевые голоса впереди) */
+  function voiceScore(v) {
+    var n = (v.name + " " + (v.voiceURI || "")).toLowerCase(), s = 0;
+    if (/premium|enhanced|улучш|neural|natural|online|wavenet|studio/.test(n)) s += 50;
+    if (/google/.test(n)) s += 20;
+    if (/milena|милена|katya|катя|svetlana|светлана|dariya|дарья|yuri|юрий/.test(n)) s += 10;
+    if (v.localService) s += 2;
+    if (/compact|eloquence/.test(n)) s -= 30;
+    return s;
+  }
+  function voicesFor(lang) {
+    if (!window.speechSynthesis) return [];
+    return speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.toLowerCase().replace("_", "-").indexOf(lang) === 0; })
+      .sort(function (a, b) { return voiceScore(b) - voiceScore(a); });
+  }
   function voiceFor(lang) {
-    if (!window.speechSynthesis) return null;
-    var vs = speechSynthesis.getVoices();
-    return vs.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(lang) === 0; })[0] || null;
+    var vs = voicesFor(lang); if (!vs.length) return null;
+    if (lang === "ru" && S.voice) for (var i = 0; i < vs.length; i++) if (vs[i].voiceURI === S.voice || vs[i].name === S.voice) return vs[i];
+    return vs[0];
   }
   function stopSpeak() {
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
@@ -167,7 +182,7 @@
       });
     });
   }
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { if (/^#\/tours/.test(location.hash)) render(); };
 
   /* ---------- окно «показать» ---------- */
   function showBig(big, sub, img) {
@@ -503,6 +518,17 @@
       [0.9, 1, 1.15, 1.3].map(function (r) {
         return h("button", { type: "button", class: "btn", "aria-pressed": S.rate === r ? "true" : "false", onclick: function () { S.rate = r; save(); render(); } }, String(r).replace(".", ","));
       }));
+    var rv = voicesFor("ru"), cur = voiceFor("ru");
+    var voiceBox = h("div", { class: "card sec" },
+      h("div", { class: "field" }, h("label", { for: "voiceSel" }, "Голос"),
+        rv.length ? h("select", { id: "voiceSel", onchange: function (e) { S.voice = e.target.value; save(); stopSpeak(); speakParas(["Здравствуйте! Так звучит этот голос."], "ru-RU"); } },
+          rv.map(function (v) { return h("option", { value: v.voiceURI || v.name, selected: cur && (v.voiceURI || v.name) === (cur.voiceURI || cur.name) ? true : null }, v.name + (voiceScore(v) >= 50 ? " · улучшенный" : "")); }))
+          : h("p", { class: "need", style: "margin:0" }, "Русских голосов в системе нет.")),
+      h("details", null, h("summary", { class: "small" }, "Голос звучит как робот? Как поставить красивый"),
+        h("ul", { class: "small", style: "padding-left:20px;margin:8px 0 0" },
+          h("li", null, "iPhone: Настройки → Универсальный доступ → Устно → Голоса → Русский → скачай «Милена (улучшенный)» или «Катя (улучшенный)». Потом перезапусти сайт и выбери голос в списке выше."),
+          h("li", null, "Android: Настройки → Специальные возможности → Синтез речи → Google, установи русский голос высокого качества."),
+          h("li", null, "Компьютер: в Chrome и Edge есть голоса Google и Microsoft Natural, они звучат лучше системных, но работают только с интернетом."))));
     var items = TOURS.map(function (t) {
       var paras = t.p.map(function (x) { return h("p", null, x); });
       var det = h("details", { class: "card tour", id: "t-" + t.id, open: id === t.id ? true : null },
@@ -518,7 +544,7 @@
     if (id) setTimeout(function () { var el = document.getElementById("t-" + id); if (el) el.scrollIntoView({ block: "start" }); }, 30);
     return [h("h1", null, "Экскурсии"),
       h("p", { class: "mute", style: "margin-top:8px" }, "Открой место и нажми «Слушать»: текст прочитает голос телефона. Работает без интернета, если в системе есть русский голос. Рассказ основан на общеизвестных фактах; спорное помечено словами «по легенде», даты сверяй на месте."),
-      rate, h("div", { class: "stack sec" }, items)];
+      voiceBox, rate, h("div", { class: "stack sec" }, items)];
   }
 
   /* ---------- карта-схема без тайлов ---------- */

@@ -1,5 +1,5 @@
 /* Офлайн-режим: оболочка и фото в кэше, шрифты кэшируются при первом открытии. */
-var VERSION = "trip-v3";
+var VERSION = "trip-v4";
 var CORE = ["./", "index.html", "style.css", "app.js", "lock.js", "payload.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png"];
 var PHOTOS = [/*PHOTOS*/];
 self.addEventListener("install", function (e) {
