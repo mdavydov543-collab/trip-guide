@@ -39,6 +39,7 @@
     ticket: "M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2.5 2.5 0 0 0 0-5zM14 5v14",
     wallet: "M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h.01",
     info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+    alert: "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
     sos: "M12 3 3 7v5c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7zM12 8v5M12 16h.01",
     check: "M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11",
     search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
@@ -280,7 +281,9 @@
       h("div", { class: "k" }, ne ? "Ближайшее · " + ne.day.wd + " " + ne.day.id + ".12" : "Ближайшее"),
       ne ? h("div", { class: "w" }, h("span", { class: "time" }, ne.s.t.replace("~", "")), h("span", { class: "what" }, ne.s.name)) :
         h("div", { class: "w" }, h("span", { class: "what" }, "Малага: маршрут ещё не составлен")),
-      ne && ne.s.note ? h("p", { class: "small mute", style: "margin:6px 0 0" }, ne.s.note) : null);
+      ne && ne.s.note ? h("p", { class: "small mute", style: "margin:6px 0 0" }, ne.s.note) : null,
+      ne ? h("div", { class: "btns" }, h("a", { class: "btn primary", href: "#/day/" + ne.day.id }, icon("route"), "План дня"),
+        (function () { var q = ne.s.place ? placeById(ne.s.place).es : ne.s.q; return q ? ext(gmaps(q), [icon("map"), "На карте"], "btn") : null; })()) : null);
 
     var td = todayDayId();
     var quick = h("nav", { class: "quick", "aria-label": "Быстрые действия" },
@@ -304,7 +307,7 @@
           h("span", null, h("b", null, d.wd + " " + d.id + ".12 "), d.title), icon("chev", "chev")));
       }), h("li", null, h("a", { href: "#/malaga" }, icon("sunset"), h("span", null, h("b", null, "31.12–05.01 "), "Малага"), icon("chev", "chev")))));
 
-    var hero = h("section", { class: "hero photo" }, h("h1", null, TRIP.title), h("div", { class: "dates" }, TRIP.dates), cnt);
+    var hero = h("section", { class: "hero photo" }, h("div", { class: "eyebrow" }, "Andalucía · ¡Buen viaje!"), h("h1", null, TRIP.title), h("div", { class: "dates" }, TRIP.dates), cnt);
     return [hero, next, quick, h("div", { class: "sec" }, prog), wx, days];
   }
 
@@ -393,6 +396,11 @@
       h("a", { href: "#/malaga", "aria-current": cur === "malaga" ? "page" : null }, h("small", null, "31.12–05.01"), h("b", null, "Малага")));
   }
 
+  function esDate(iso) {
+    var d = new Date(iso + "T12:00:00"), W = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    var M = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    return W[d.getDay()] + ", " + d.getDate() + " de " + M[d.getMonth()];
+  }
   function vDay(id) {
     var d = dayById(id) || dayById(todayDayId() || "28");
     var nowP = madridParts(new Date()), nowStop = -1;
@@ -414,11 +422,14 @@
         h("div", { class: "time" }, s.t, s.end ? h("small", null, "до " + s.end) : null),
         h("div", { class: "rail-line" }, h("span", { class: "dot" }, v === "done" ? icon("ok") : null)),
         h("div", { class: "body" },
+          i === nowStop ? h("div", { class: "nowtag" }, "Сейчас по плану") : null,
           s.sec ? h("div", { class: "secname" }, s.sec) : null,
           ph ? h("img", { class: "sph", src: ph.src, alt: ph.alt || s.name, loading: "lazy", width: ph.w, height: ph.h, style: ph.pos ? "object-position:" + ph.pos : null }) : null,
           kind || s.price ? h("div", { class: "meta" }, kind, s.price ? h("span", { class: "price num" }, s.price) : null) : null,
           h("div", { class: "name" }, pl ? h("a", { href: "#/place/" + pl.id }, s.name) : s.name),
           s.note ? h("p", { class: "note" }, s.note) : null,
+          s.rule ? h("p", { class: "rule" }, icon("alert"), h("span", null, s.rule)) : null,
+          s.unv ? h("p", { class: "unv" }, h("b", null, "Не проверено. "), s.unv) : null,
           mapQ || s.links ? h("div", { class: "slinks" }, mapQ ? ext(gmaps(mapQ), [icon("map"), "На карте"]) : null, (s.links || []).map(function (l) { return ext(l[1], l[0]); })) : null,
           h("div", { class: "mark" },
             h("button", { type: "button", class: "btn", "data-v": "done", "aria-pressed": v === "done" ? "true" : "false", onclick: function () { setMark("done"); } }, icon("ok"), "Был"),
@@ -446,6 +457,8 @@
 
     return [
       dayTabs(d.id),
+      h("p", { class: "dayeyebrow", lang: "es" }, esDate(d.date)),
+      nowStop >= 0 ? h("button", { type: "button", class: "btn primary jumpnow", onclick: function () { var el = document.querySelector(".stop.now"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }, icon("route"), "К текущей точке") : null,
       h("div", { class: "dayhead" }, h("h1", null, d.wd + " " + d.id + ".12"), st ? h("span", { class: "pill " + st[1] }, st[0]) : null),
       h("h2", { style: "font-size:var(--t-lg);margin-bottom:8px" }, d.title),
       h("p", { class: "mute" }, d.intro),
@@ -497,13 +510,14 @@
   function vPlace(id) {
     var p = placeById(id); if (!p) return vPlaces();
     var phs = PH[p.id] || [];
-    var gal = phs.length ? h("div", { class: "gallery", role: "region", "aria-label": "Фото" }, phs.map(function (f) {
+    var lead = phs.length ? h("div", { class: "placehero" }, h("img", { src: phs[0].src, alt: phs[0].alt || p.name, width: phs[0].w, height: phs[0].h, style: phs[0].pos ? "object-position:" + phs[0].pos : null })) : null;
+    var gal = phs.length > 1 ? h("div", { class: "gallery", role: "region", "aria-label": "Ещё фото" }, phs.slice(1).map(function (f) {
       return h("figure", null, h("img", { src: f.src, alt: f.alt || p.name, loading: "lazy", width: f.w, height: f.h }),
         f.author ? h("figcaption", null, "Фото: " + f.author + ", ", f.licurl ? ext(f.licurl, f.lic) : f.lic, ", ", ext(f.page, "Wikimedia Commons")) : null);
     })) : null;
     function fact(ic, k, v) { return h("div", { class: "fact" }, icon(ic), h("div", null, h("div", { class: "k" }, k), h("div", null, v))); }
     var tour = p.tour ? TOURS.filter(function (t) { return t.id === p.tour; })[0] : null;
-    return [gal,
+    return [lead, gal,
       h("div", { class: "placehead" }, h("div", { class: "dayhead" }, h("h1", null, p.name), verdictPill(p.verdict)), h("div", { class: "es" }, p.es)),
       h("div", { class: "btns" },
         ext(gmaps(p.es), [icon("map"), "Открыть в Google Maps"], "btn primary"),
@@ -553,7 +567,7 @@
     });
     if (id) setTimeout(function () { var el = document.getElementById("t-" + id); if (el) el.scrollIntoView({ block: "start" }); }, 30);
     return [h("h1", null, "Экскурсии"),
-      h("p", { class: "mute", style: "margin-top:8px" }, "Открой место и нажми «Слушать»: текст прочитает голос телефона. Работает без интернета, если в системе есть русский голос. Рассказ основан на общеизвестных фактах; спорное помечено словами «по легенде», даты сверяй на месте."),
+      h("p", { class: "mute", style: "margin-top:8px" }, "Открой место и нажми «Слушать»: текст прочитает голос телефона. Работает без интернета, если в системе есть русский голос. Рассказ основан на общеизвестных фактах, спорное помечено словами «по легенде». Даты и цифры в рассказах с источниками не сверены, проверяй на месте."),
       voiceBox, rate, h("div", { class: "stack sec" }, items)];
   }
 
@@ -798,7 +812,7 @@
       h("section", { class: "sec" }, h("h2", null, "Как пользоваться"),
         h("div", { class: "card" }, h("p", null, "Открой сайт на телефоне один раз с интернетом и добавь на главный экран (в меню браузера «На экран Домой» или «Установить»). После этого всё работает без сети."),
           h("button", { type: "button", class: "btn", id: "themeAuto", onclick: function () { S.theme = "auto"; save(); applyTheme(); toast("Тема как в системе"); } }, icon("sun"), "Тема как в системе"))),
-      h("p", { class: "foot" }, "Данные собраны " + CHECKED + ". Шрифты: Google Fonts (Unbounded, Golos Text).")];
+      h("p", { class: "foot" }, "Данные собраны " + CHECKED + ". Шрифты: Google Fonts (Yeseva One, Golos Text). Фото из плана поездки.")];
   }
 
   /* ---------- поиск ---------- */
