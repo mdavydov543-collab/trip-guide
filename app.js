@@ -432,6 +432,7 @@
           i === nowStop ? h("div", { class: "nowtag" }, "Сейчас по плану") : null,
           s.sec ? h("div", { class: "secname" }, s.sec) : null,
           ph ? h("img", { class: "sph", src: ph.src, alt: ph.alt || s.name, loading: "lazy", width: ph.w, height: ph.h, style: ph.pos ? "object-position:" + ph.pos : null }) : null,
+          ph && ph.author ? h("p", { class: "credit" }, "Фото: " + ph.author + ", ", ph.licurl ? ext(ph.licurl, ph.lic) : ph.lic, ph.page ? [" · ", ext(ph.page, "источник")] : null) : null,
           kind || s.price ? h("div", { class: "meta" }, kind, s.price ? h("span", { class: "price num" }, s.price) : null) : null,
           h("div", { class: "name" }, pl ? h("a", { href: "#/place/" + pl.id }, s.name) : s.name),
           s.note ? h("p", { class: "note" }, s.note) : null,
@@ -522,13 +523,14 @@
     var p = placeById(id); if (!p) return vPlaces();
     var phs = PH[p.id] || [];
     var lead = phs.length ? h("div", { class: "placehero" }, h("img", { src: phs[0].src, alt: phs[0].alt || p.name, width: phs[0].w, height: phs[0].h, style: phs[0].pos ? "object-position:" + phs[0].pos : null })) : null;
+    var leadCredit = phs.length && phs[0].author ? h("p", { class: "credit" }, "Фото: " + phs[0].author + ", ", phs[0].licurl ? ext(phs[0].licurl, phs[0].lic) : phs[0].lic) : null;
     var gal = phs.length > 1 ? h("div", { class: "gallery", role: "region", "aria-label": "Ещё фото" }, phs.slice(1).map(function (f) {
       return h("figure", null, h("img", { src: f.src, alt: f.alt || p.name, loading: "lazy", width: f.w, height: f.h }),
-        f.author ? h("figcaption", null, "Фото: " + f.author + ", ", f.licurl ? ext(f.licurl, f.lic) : f.lic, ", ", ext(f.page, "Wikimedia Commons")) : null);
+        f.author ? h("figcaption", null, "Фото: " + f.author + ", ", f.licurl ? ext(f.licurl, f.lic) : f.lic, f.page ? [", ", ext(f.page, "источник")] : null) : null);
     })) : null;
     function fact(ic, k, v) { return h("div", { class: "fact" }, icon(ic), h("div", null, h("div", { class: "k" }, k), h("div", null, v))); }
     var tour = p.tour ? TOURS.filter(function (t) { return t.id === p.tour; })[0] : null;
-    return [lead, gal,
+    return [lead, leadCredit, gal,
       h("div", { class: "placehead" }, h("div", { class: "dayhead" }, h("h1", null, p.name), verdictPill(p.verdict)), h("div", { class: "es" }, p.es)),
       h("div", { class: "btns" },
         ext(gmaps(p.es), [icon("map"), "Открыть в Google Maps"], "btn primary"),
