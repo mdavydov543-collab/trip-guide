@@ -482,11 +482,11 @@
       h("section", { class: "sec" }, h("h2", null, "Дни"),
         h("ul", { class: "menu" }, md.map(function (d) {
           return h("li", null, h("a", { href: "#/day/" + d.id }, icon(d.id === "02" || d.id === "03" ? "train" : "sunset"),
-            h("span", null, h("b", null, d.wd + " " + dl(d) + " "), d.id === "30" ? "Вечер в Малаге: Пикассо, собор, огни Larios" : d.title), icon("chev", "chev")));
+            h("span", null, h("b", null, d.wd + " " + dl(d) + " "), d.id === "30" ? "Вечер в Малаге: огни, проекция и таска" : d.title), icon("chev", "chev")));
         }))),
       h("section", { class: "sec" }, h("h2", null, "Дорога"),
         h("div", { class: "card" }, h("ul", { class: "planb" },
-          h("li", null, h("b", null, "30.12"), h("span", null, "AVANT 13:08 → 15:08 до María Zambrano, оттуда такси ~10 минут к Музею Пикассо.")),
+          h("li", null, h("b", null, "30.12"), h("span", null, "AVANT 15:20 → 17:33 до María Zambrano (на 13:08 мест нет). Запасной 17:07 → 19:13.")),
           h("li", null, h("b", null, "02.01 туда"), h("span", null, "Alsa 6:00 → 7:45 с автовокзала рядом с María Zambrano. Запасной: Avant 9:25 → 10:43.")),
           h("li", null, h("b", null, "02.01 обратно"), h("span", null, "Avant 18:29 → 19:54, последний поезд дня. Запасной: автобусы Alsa вечером.")),
           h("li", null, h("b", null, "03.01"), h("span", null, "Поезд C1 в 7:13 до аэропорта, Ryanair около 10:00. ", h("span", { class: "need" }, "Точное время рейса сверь в приложении")))))),
@@ -656,7 +656,7 @@
     var trains = h("div", { class: "tbl" }, h("table", null,
       h("thead", null, h("tr", null, ["Отпр.", "Приб.", "В пути", "Поезд", "Цена", ""].map(function (x) { return h("th", { scope: "col" }, x); }))),
       h("tbody", null, TRAINS.rows.map(function (r) {
-        return h("tr", { class: r[0] === "13:08" ? "hl" : null }, r.map(function (c) { return h("td", null, c); }));
+        return h("tr", { class: r[0] === "15:20" ? "hl" : null }, r.map(function (c) { return h("td", null, c); }));
       }))));
     var tickets = h("ul", { class: "planb" }, TICKETS.map(function (t) {
       return h("li", null, h("b", null, t[0], h("br"), h("span", { class: "num mute", style: "font-weight:400" }, t[1])),
