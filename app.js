@@ -208,8 +208,8 @@
   ];
   var RAIL = [
     ["#/", "home", "Сегодня"], ["#/day/28", "route", "28.12 Севилья"], ["#/day/29", "route", "29.12 Севилья"], ["#/day/30", "train", "30.12 В Малагу"],
-    ["#/day/31", "sunset", "31.12 Малага"], ["#/day/01", "sunset", "01.01 Малага"], ["#/day/02", "train", "02.01 Гранада"], ["#/day/03", "train", "03.01 Вылет"],
-    ["#/malaga", "info", "Малага и Гранада"], ["#/places", "pin", "Места"], ["#/tours", "headph", "Экскурсии"], ["#/map", "map", "Карта"],
+    ["#/day/31", "sunset", "31.12 Малага"], ["#/day/01", "sunset", "01.01 Малага"], ["#/day/02", "train", "02.01 Гибралтар"], ["#/day/03", "train", "03.01 Вылет"],
+    ["#/malaga", "info", "Малага и Гибралтар"], ["#/places", "pin", "Места"], ["#/tours", "headph", "Экскурсии"], ["#/map", "map", "Карта"],
     ["#/tickets", "ticket", "Билеты и брони"], ["#/budget", "wallet", "Бюджет"], ["#/info", "info", "Практика"], ["#/sos", "sos", "Безопасность"],
     ["#/check", "check", "Проверить"], ["#/search", "search", "Поиск"]
   ];
@@ -312,7 +312,7 @@
       h("ul", { class: "menu" }, DAYS.map(function (d) {
         return h("li", null, h("a", { href: "#/day/" + d.id }, icon(d.id === "30" || d.id === "02" || d.id === "03" ? "train" : "route"),
           h("span", null, h("b", null, d.wd + " " + dl(d) + " "), d.title), icon("chev", "chev")));
-      }), h("li", null, h("a", { href: "#/malaga" }, icon("sunset"), h("span", null, h("b", null, "Справка "), "Малага и Гранада: дорога, вылет, праздники"), icon("chev", "chev")))));
+      }), h("li", null, h("a", { href: "#/malaga" }, icon("sunset"), h("span", null, h("b", null, "Справка "), "Малага и Гибралтар: дорога, вылет, праздники"), icon("chev", "chev")))));
 
     var hero = h("section", { class: "hero photo" }, h("div", { class: "eyebrow" }, "Andalucía · ¡Buen viaje!"), h("h1", null, TRIP.title), h("div", { class: "dates" }, TRIP.dates + (TRIP.sub ? " · " + TRIP.sub : "")), cnt);
     return [hero, next, quick, h("div", { class: "sec" }, prog), wx, days];
@@ -323,9 +323,9 @@
   var WX_KEY = "trip-sev-mal.wx";
   var WX_CITIES = { sev: { name: "Севилья", lat: 37.389, lng: -5.984, aemet: "https://www.aemet.es/es/eltiempo/prediccion/municipios/sevilla-id41091" },
     mal: { name: "Малага", lat: 36.721, lng: -4.421, aemet: "https://www.aemet.es/es/eltiempo/prediccion/municipios/malaga-id29067" },
-    gra: { name: "Гранада", lat: 37.177, lng: -3.599, aemet: "https://www.aemet.es/es/eltiempo/prediccion/municipios/granada-id18087" } };
+    gib: { name: "Гибралтар", lat: 36.14, lng: -5.35, aemet: "https://www.aemet.es/es/eltiempo/prediccion/municipios/linea-de-la-concepcion-la-id11022" } };
   var TRIP_DAYS = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
-  function cityFor(date) { return date <= "2026-12-29" ? "sev" : date === "2027-01-02" ? "gra" : "mal"; }
+  function cityFor(date) { return date <= "2026-12-29" ? "sev" : date === "2027-01-02" ? "gib" : "mal"; }
   function wxCode(c) {
     if (c === 0) return ["sun", "Ясно"];
     if (c <= 2) return ["cloudsun", "Переменная облачность"];
@@ -382,7 +382,7 @@
       body.replaceChildren(
         h("div", { class: "wxstrip", role: "list" }, tiles.map(function (t) { t.setAttribute("role", "listitem"); return t; })),
         h("p", { class: "small mute", style: "margin-top:8px" }, note, " ",
-          ext(WX_CITIES.sev.aemet, "AEMET Севилья"), ", ", ext(WX_CITIES.mal.aemet, "AEMET Малага"), ", ", ext(WX_CITIES.gra.aemet, "AEMET Гранада"), ". Закат в Севилье около 18:10 (оценка)."));
+          ext(WX_CITIES.sev.aemet, "AEMET Севилья"), ", ", ext(WX_CITIES.mal.aemet, "AEMET Малага"), ", ", ext(WX_CITIES.gib.aemet, "AEMET Ла-Линея"), ". Закат в Севилье около 18:10 (оценка)."));
     }
     var cached = wxCached();
     draw(cached, cached ? "ok" : "loading");
@@ -478,8 +478,8 @@
 
   function vMalaga() {
     var md = DAYS.filter(function (d) { return d.date >= "2026-12-30"; });
-    return [h("h1", null, "Малага и Гранада"),
-      h("p", { class: "mute", style: "margin-top:8px" }, "30.12 днём приезд в Малагу, 02.01 день в Гранаде, 03.01 утром вылет. Планы по дням с бюджетом и планом Б открываются ниже."),
+    return [h("h1", null, "Малага и Гибралтар"),
+      h("p", { class: "mute", style: "margin-top:8px" }, "30.12 днём приезд в Малагу, 02.01 день в Гибралтаре, 03.01 утром вылет. Планы по дням с бюджетом и планом Б открываются ниже."),
       h("section", { class: "sec" }, h("h2", null, "Дни"),
         h("ul", { class: "menu" }, md.map(function (d) {
           return h("li", null, h("a", { href: "#/day/" + d.id }, icon(d.id === "02" || d.id === "03" ? "train" : "sunset"),
@@ -488,15 +488,18 @@
       h("section", { class: "sec" }, h("h2", null, "Дорога"),
         h("div", { class: "card" }, h("ul", { class: "planb" },
           h("li", null, h("b", null, "30.12"), h("span", null, "AVANT 15:20 → 17:33 до María Zambrano (на 13:08 мест нет). Запасной 17:07 → 19:13.")),
-          h("li", null, h("b", null, "02.01 туда"), h("span", null, "Alsa 6:00 → 7:45 с автовокзала рядом с María Zambrano. Запасной: Avant 9:25 → 10:43.")),
-          h("li", null, h("b", null, "02.01 обратно"), h("span", null, "Avant 18:29 → 19:54, последний поезд дня. Запасной: автобусы Alsa вечером.")),
+          h("li", null, h("b", null, "02.01 туда"), h("span", null, "Avanza 8:20 → 10:40 с Estación de Autobuses до Ла-Линеи. Билет куплен.")),
+          h("li", null, h("b", null, "02.01 обратно"), h("span", null, "Avanza 19:45 → 22:00 из Ла-Линеи. Будь на остановке в 19:15.")),
           h("li", null, h("b", null, "03.01"), h("span", null, "Поезд C1 в 7:13 до аэропорта, Ryanair около 10:00. ", h("span", { class: "need" }, "Точное время рейса сверь в приложении")))))),
       h("section", { class: "sec" }, h("h2", null, "Праздники в эти дни"),
         h("div", { class: "card" }, h("ul", { class: "planb" },
           h("li", null, h("b", null, "31.12"), h("span", null, "В 21:30 на Plaza de la Constitución бесплатно раздают виноград, в полночь бой часов и концерт.")),
           h("li", null, h("b", null, "01.01"), h("span", null, "Выходной: музеи, собор, арена и супермаркеты закрыты. Воду и завтрак на 02.01 купи 31.12.")),
-          h("li", null, h("b", null, "02.01"), h("span", null, "В Гранаде Día de la Toma: с 8:00 центр перекрыт, около 13:40 с балкона ратуши машут штандартом."))))),
-      h("p", { class: "small mute", style: "margin-top:16px" }, "Праздничные часы крепостей, склепа и ресторанов не подтверждены. Проверь их за день до визита.")
+          h("li", null, h("b", null, "02.01"), h("span", null, "Гибралтар: суббота, твой обратный автобус в 19:45."))))),
+      h("p", { class: "small mute", style: "margin-top:16px" }, "Праздничные часы крепостей, склепа и ресторанов не подтверждены. Проверь их за день до визита."),
+      h("details", { class: "sec card" }, h("summary", null, "Запас: Гранада (не в плане)"),
+        h("p", { class: "small mute" }, RESERVE.title + ". Часы и цены смотрели для 02.01, на другой день проверь заново."),
+        h("ul", { class: "planb" }, RESERVE.stops.map(function (st) { return h("li", null, h("b", { class: "num" }, st.t), h("span", null, st.name + (st.price ? ", " + st.price : ""))); })))
     ];
   }
 
@@ -630,7 +633,7 @@
         return h("optgroup", { label: d.id + ".12" }, PLACES.filter(function (p) { return p.day === d.id; }).map(function (p) { return h("option", { value: p.id }, p.name); }));
       }),
       h("optgroup", { label: "30.12" }, PLACES.filter(function (p) { return p.day === "30"; }).map(function (p) { return h("option", { value: p.id }, p.name); })),
-      [["Малага", function (q) { return /Málaga|AGP/.test(q); }], ["Гранада", function (q) { return /Granada/.test(q); }]].map(function (g) {
+      [["Малага", function (q) { return /Málaga|AGP/.test(q); }], ["Гибралтар", function (q) { return /Gibraltar|La Línea/.test(q); }]].map(function (g) {
         var seen = {};
         return h("optgroup", { label: g[0] }, DAYS.map(function (d) { return d.stops.filter(function (st) { if (!st.q || !g[1](st.q) || seen[st.q]) return false; seen[st.q] = 1; return true; }).map(function (st) { return h("option", { value: "q:" + st.q }, dl(d) + " · " + st.name); }); }));
       }));
@@ -677,10 +680,10 @@
       h("section", { class: "sec" }, h("h2", null, "Поезд Севилья → Малага, 30.12"),
         h("p", { class: "small mute" }, "Санта-Хуста → Мария Самбрано. " + TRAINS.src + " Покупка только на ", ext("https://www.renfe.com", "renfe.com"), "."),
         trains),
-      h("section", { class: "sec" }, h("h2", null, "Гранада, 02.01: дорога"),
+      h("section", { class: "sec" }, h("h2", null, "Гибралтар, 02.01: дорога"),
         h("div", { class: "card" }, h("ul", { class: "planb" },
-          h("li", null, h("b", null, "Туда"), h("span", null, "Автобус Alsa 6:00 → 7:45, ~€15–18, ", ext("https://www.alsa.es/", "alsa.es"), ". Запасной: поезд Avant 9:25 → 10:43, ", ext("https://www.renfe.com", "renfe.com"), ".")),
-          h("li", null, h("b", null, "Обратно"), h("span", null, "Поезд Avant 18:29 → 19:54, последний за день, ~€24–28. Опоздал: автобус Alsa, 26.12 были рейсы 20:00 и 22:30 за €15. ", h("span", { class: "need" }, "Расписание на 02.01 проверь"))),
+          h("li", null, h("b", null, "Туда"), h("span", null, "Автобус Avanza 8:20 → 10:40 до Ла-Линеи, куплен. Будь на вокзале к 7:50.")),
+          h("li", null, h("b", null, "Обратно"), h("span", null, "Автобус 19:45 → 22:00, куплен. Будь на остановке в 19:15.")),
           h("li", null, h("b", null, "Аэропорт 03.01"), h("span", null, "Поезд C1 от María Zambrano в 7:13, запасной 7:53, ~8 минут в пути."))))),
       h("section", { class: "sec" }, h("h2", null, "Входные билеты"), h("p", { class: "mute" }, TICKETS_NOTE), h("div", { class: "card" }, tickets)),
       h("section", { class: "sec" }, h("h2", null, "Комбо-билеты"),
@@ -788,7 +791,7 @@
       blk("Праздничные дни", h("ul", { class: "planb" },
         h("li", null, h("b", null, "31.12"), h("span", null, "Сокращённый день: многие места закрываются рано. Teatro Romano и Museo de Málaga закрыты.")),
         h("li", null, h("b", null, "01.01"), h("span", null, "Общенациональный выходной: музеи, собор, арена и супермаркеты закрыты. Еду купи 31.12.")),
-        h("li", null, h("b", null, "02.01"), h("span", null, "Гранада, праздник Día de la Toma: с 8:00 центр перекрыт, днём на Plaza del Carmen людно."))))];
+        h("li", null, h("b", null, "02.01"), h("span", null, "Гибралтар: возьми документ, обратный автобус из Ла-Линеи в 19:45."))))];
   }
 
   function vSOS() {
@@ -898,7 +901,7 @@
     if (URLSYNC && STACK.length) { try { history.back(); return; } catch (e) { URLSYNC = false; } }
     CUR = STACK.length ? STACK.pop() : "#/"; render();
   }
-  var TITLES = { "": "Сегодня", day: "План", malaga: "Малага и Гранада", places: "Места", place: "Место", tours: "Экскурсии", map: "Карта", tickets: "Билеты", vault: "Мои брони", budget: "Бюджет", info: "Практика", sos: "Безопасность", check: "Проверить", more: "Ещё", search: "Поиск", print: "Печать" };
+  var TITLES = { "": "Сегодня", day: "План", malaga: "Малага и Гибралтар", places: "Места", place: "Место", tours: "Экскурсии", map: "Карта", tickets: "Билеты", vault: "Мои брони", budget: "Бюджет", info: "Практика", sos: "Безопасность", check: "Проверить", more: "Ещё", search: "Поиск", print: "Печать" };
   var lastHash = null;
   function render() {
     var hash = CUR;
